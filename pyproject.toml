@@ -21,6 +21,7 @@ agentic-rag-check-gold = "agentic_rag.corpus.gold_check:main"
 agentic-rag-build-index = "agentic_rag.retrieval.build:main"
 agentic-rag-retrieve-eval = "agentic_rag.eval.retrieval_eval:main"
 agentic-rag-answer-eval = "agentic_rag.eval.answer_eval:main"
+agentic-rag-agent-eval = "agentic_rag.eval.agent_eval:main"
 
 [dependency-groups]
 dev = [
