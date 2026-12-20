@@ -9,12 +9,12 @@ questions with sentence-level supporting facts (gold passages) and short answers
 
 ## Status
 
-**M6:** `/ask` and `/health`, request traces, caches, a rate limit, and a
-load test. M5 is on `cursor/m5-faithfulness-eval-a7d5`.
+**M7:** one eval command and a regression gate. CI runs the fixture suite.
+M6 is on `cursor/m6-serving-a7d5`.
 
-Later milestones add the CI regression gate and the portfolio write-up.
+The portfolio write-up is the next milestone.
 
-## Quick start (M6)
+## Quick start (M7)
 
 ```bash
 git clone https://github.com/Rohankeshav/agentic-rag-service && cd agentic-rag-service
@@ -29,6 +29,15 @@ uv run agentic-rag-agent-eval --split test --backend flan
 uv run agentic-rag-faithfulness-eval --split test
 uv run pytest && uv run ruff check .
 ```
+
+```bash
+uv run agentic-rag-eval --suite ci --gate
+uv run agentic-rag-eval --suite full --split dev
+```
+
+The CI fixture gate passed. A deliberate recall drop failed with
+`dense_recall_at_5 0.33333333333333337 is below floor 0.8333333333333334`.
+See [docs/WALKTHROUGH_M7.md](docs/WALKTHROUGH_M7.md).
 
 Dev load test, extractive `/ask`, 200 requests, concurrency 4, 4 vCPU:
 45.3559558318348 questions/sec, p50 83.64788000108092 ms, p95
@@ -102,7 +111,7 @@ Hugging Face with a pin-able revision. Alternatives considered (and rejected for
 | M4 | Tool-using agent loop; compare single-shot RAG vs agent on the same eval set | [M4](docs/WALKTHROUGH_M4.md) |
 | M5 | Faithfulness / citation precision / abstention / prompt-injection docs | [M5](docs/WALKTHROUGH_M5.md) |
 | M6 | Serving (`/ask`, `/health`), tracing, caching, rate limits, load test | [M6](docs/WALKTHROUGH_M6.md) |
-| M7 | Eval suite in CI with a regression gate (proven with a deliberate drop) | — |
+| M7 | Eval suite in CI with a regression gate (proven with a deliberate drop) | [M7](docs/WALKTHROUGH_M7.md) |
 | M8 | Portfolio README results table, walkthroughs, interview prep with measured numbers only | — |
 
 ## Layout
@@ -126,6 +135,7 @@ docs/WALKTHROUGH_M3.md             Cited answers, measured EM / F1 / citation ch
 docs/WALKTHROUGH_M4.md             Agent loop and single-shot comparison
 docs/WALKTHROUGH_M5.md             Faithfulness, citation precision, injection
 docs/WALKTHROUGH_M6.md             Serving and measured load test
+docs/WALKTHROUGH_M7.md             Eval suite and regression gate
 ```
 
 ## Data and license
