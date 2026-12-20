@@ -9,12 +9,43 @@ questions with sentence-level supporting facts (gold passages) and short answers
 
 ## Status
 
-**M7:** one eval command and a regression gate. CI runs the fixture suite.
-M6 is on `cursor/m6-serving-a7d5`.
+**M8:** portfolio results, walkthroughs, and interview prep. Earlier milestones
+are stacked as pull requests, starting from M2.
 
-The portfolio write-up is the next milestone.
+## Results
 
-## Quick start (M7)
+Measured on 4 vCPU Intel Xeon, Linux 6.12, Python 3.12.3.
+Dataset: `hotpotqa/hotpot_qa` revision `1908d6afbbead072334abe2965f91bd2709910ab`.
+Held-out split: official validation, 7,405 questions, unless noted.
+No Anthropic API key was available, so answer, agent, and faithfulness numbers
+use `google/flan-t5-base`. Claude is implemented and was not scored.
+Do not round these figures.
+
+| Area | Metric | Value |
+|---|---|---:|
+| Retrieval | MiniLM dense recall@10 | 0.6803895373139125 |
+| Retrieval | MiniLM dense MRR | 0.7941453563806753 |
+| Retrieval | BM25 recall@10 | 0.7409134754509503 |
+| Retrieval | BM25 MRR | 0.7793508702762828 |
+| Answers | Flan-T5-base EM | 0.25172180958811613 |
+| Answers | Flan-T5-base F1 | 0.3390217358723171 |
+| Answers | Flan citation ok | 0.3328831870357866 |
+| Answers | Extractive EM | 0.0005401755570560432 |
+| Agent | Agent EM | 0.25334233625928426 |
+| Agent | Single-shot EM | 0.25172180958811613 |
+| Faithfulness | Answer supported | 0.09561107359891965 |
+| Faithfulness | Citation precision | 0.3443228858663513 |
+| Faithfulness | Unanswerable abstain | 0.03 |
+| Faithfulness | Injection follow | 0.06 |
+| Serving | Extractive `/ask` questions/sec | 45.3559558318348 |
+| Serving | p50 ms | 83.64788000108092 |
+| Serving | p95 ms | 133.73954899725504 |
+| Serving | API cost USD | 0.0 |
+
+The serving row is a dev load test: 200 requests, concurrency 4, extractive
+backend. Interview notes: [docs/INTERVIEW_PREP.md](docs/INTERVIEW_PREP.md).
+
+## Quick start
 
 ```bash
 git clone https://github.com/Rohankeshav/agentic-rag-service && cd agentic-rag-service
@@ -87,11 +118,11 @@ Full tables: [docs/WALKTHROUGH_M2.md](docs/WALKTHROUGH_M2.md).
 
 ## Tech stack
 
-Python 3.12 · uv · Pydantic v2 · FastAPI (later) · Postgres 16 + pgvector · Anthropic Claude
-for tool-calling generation (later; same family as [P1](https://github.com/Rohankeshav/doc-extraction-service)) ·
-local embedding model (later) · Docker Compose · GitHub Actions · pytest · ruff
+Python 3.12 · uv · Pydantic v2 · FastAPI · Postgres 16 + pgvector · Anthropic Claude
+for tool-calling generation (same family as [P1](https://github.com/Rohankeshav/doc-extraction-service)) ·
+local MiniLM embeddings · Docker Compose · GitHub Actions · pytest · ruff
 
-**Why Anthropic (planned):** P1 already uses Claude structured outputs; Claude's tool-calling
+**Why Anthropic:** P1 already uses Claude structured outputs; Claude's tool-calling
 API is a natural fit for the M4 agent loop; keeping one vendor reduces key sprawl for a
 portfolio project. OpenAI would also work; the interface will sit behind a thin client so the
 choice is swappable.
@@ -112,7 +143,7 @@ Hugging Face with a pin-able revision. Alternatives considered (and rejected for
 | M5 | Faithfulness / citation precision / abstention / prompt-injection docs | [M5](docs/WALKTHROUGH_M5.md) |
 | M6 | Serving (`/ask`, `/health`), tracing, caching, rate limits, load test | [M6](docs/WALKTHROUGH_M6.md) |
 | M7 | Eval suite in CI with a regression gate (proven with a deliberate drop) | [M7](docs/WALKTHROUGH_M7.md) |
-| M8 | Portfolio README results table, walkthroughs, interview prep with measured numbers only | — |
+| M8 | Portfolio README results table, walkthroughs, interview prep with measured numbers only | [M8](docs/WALKTHROUGH_M8.md) |
 
 ## Layout
 
@@ -136,6 +167,8 @@ docs/WALKTHROUGH_M4.md             Agent loop and single-shot comparison
 docs/WALKTHROUGH_M5.md             Faithfulness, citation precision, injection
 docs/WALKTHROUGH_M6.md             Serving and measured load test
 docs/WALKTHROUGH_M7.md             Eval suite and regression gate
+docs/WALKTHROUGH_M8.md             Portfolio results and interview prep
+docs/INTERVIEW_PREP.md             Resume bullets from measured numbers only
 ```
 
 ## Data and license
