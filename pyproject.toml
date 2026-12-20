@@ -12,6 +12,7 @@ dependencies = [
     "sentence-transformers>=3.0",
     "psycopg[binary]>=3.2",
     "pgvector>=0.3",
+    "anthropic>=0.40",
 ]
 
 [project.scripts]
@@ -19,6 +20,7 @@ agentic-rag-download-hotpot = "agentic_rag.corpus.download:main"
 agentic-rag-check-gold = "agentic_rag.corpus.gold_check:main"
 agentic-rag-build-index = "agentic_rag.retrieval.build:main"
 agentic-rag-retrieve-eval = "agentic_rag.eval.retrieval_eval:main"
+agentic-rag-answer-eval = "agentic_rag.eval.answer_eval:main"
 
 [dependency-groups]
 dev = [

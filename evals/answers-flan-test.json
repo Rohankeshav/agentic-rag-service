@@ -1,0 +1,47 @@
+{
+  "split": "test",
+  "backend": "flan",
+  "generator": "google/flan-t5-base",
+  "dataset_revision": "1908d6afbbead072334abe2965f91bd2709910ab",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "retriever": "dense",
+  "top_k": 5,
+  "min_dense_score": 0.39,
+  "hardware": {
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "python": "3.12.3"
+  },
+  "scores": {
+    "questions": 7405,
+    "exact_match": 0.25172180958811613,
+    "f1": 0.3390217358723171,
+    "citation_ok_rate": 0.3328831870357866,
+    "abstain_rate": 0.10452397029034437,
+    "by_type": {
+      "bridge": {
+        "questions": 5918,
+        "exact_match": 0.2010814464346063,
+        "f1": 0.2919168541966088,
+        "citation_ok_rate": 0.3676917877661372,
+        "abstain_rate": 0.12301453193646503
+      },
+      "comparison": {
+        "questions": 1487,
+        "exact_match": 0.45326160053799597,
+        "f1": 0.5264909287148466,
+        "citation_ok_rate": 0.19435104236718226,
+        "abstain_rate": 0.03093476798924008
+      }
+    }
+  },
+  "abstain_reasons": {
+    "model": 768,
+    "no_lexical_overlap": 6
+  },
+  "generator_calls": 7399,
+  "cache_hits": 0,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "limit": null
+}
