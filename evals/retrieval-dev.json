@@ -1,0 +1,45 @@
+{
+  "split": "dev",
+  "dataset_revision": "1908d6afbbead072334abe2965f91bd2709910ab",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "hardware": {
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "python": "3.12.3"
+  },
+  "dense": {
+    "questions": 500,
+    "gold_passages": 1192,
+    "recall_at": {
+      "1": 0.390833333333333,
+      "5": 0.7675000000000002,
+      "10": 0.8493333333333334,
+      "20": 0.8935
+    },
+    "mrr": 0.8478103821015582,
+    "k_values": [
+      1,
+      5,
+      10,
+      20
+    ]
+  },
+  "bm25": {
+    "questions": 500,
+    "gold_passages": 1192,
+    "recall_at": {
+      "1": 0.36736666666666656,
+      "5": 0.7262000000000003,
+      "10": 0.8688333333333335,
+      "20": 0.9430000000000003
+    },
+    "mrr": 0.8167340909090903,
+    "k_values": [
+      1,
+      5,
+      10,
+      20
+    ]
+  },
+  "limit": null
+}

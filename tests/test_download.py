@@ -8,7 +8,7 @@ from pathlib import Path
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from agentic_rag.corpus.download import HF_REVISION, parquet_url, unpack_split
+from agentic_rag.corpus.download import HF_REVISION, parquet_url, parquet_urls, unpack_split
 from agentic_rag.corpus.loader import load_questions
 
 
@@ -17,6 +17,9 @@ def test_download_url_is_pinned_to_a_commit() -> None:
     assert HF_REVISION in url
     assert "/resolve/main/" not in url
     assert "distractor/validation" in url
+    train_urls = parquet_urls("train")
+    assert len(train_urls) == 2
+    assert all(HF_REVISION in item for item in train_urls)
 
 
 def test_unpack_split_round_trip(tmp_path: Path) -> None:

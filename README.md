@@ -9,25 +9,35 @@ questions with sentence-level supporting facts (gold passages) and short answers
 
 ## Status
 
-**M1 complete (this PR):** repo skeleton, Docker Compose with Postgres + pgvector, HotpotQA
-downloader pinned by revision, typed document / question loader, sentence-aware chunking with
-stable chunk ids, and a gold-passage coverage check.
+**M2:** MiniLM embeddings, dense + BM25 retrieval, pgvector storage, and recall@k / MRR
+on a fixed HotpotQA dev/test split. M1 skeleton, corpus loader, and gold-passage check
+are on `main`.
 
-Later milestones add retrieval, answer generation, tool-using agents, faithfulness evals,
-serving, and a CI regression gate. See the roadmap below.
+Later milestones add answer generation, tool-using agents, faithfulness evals, serving,
+and a CI regression gate.
 
-## Quick start (M1)
+## Quick start (M2)
 
 ```bash
 git clone https://github.com/Rohankeshav/agentic-rag-service && cd agentic-rag-service
 uv sync
-docker compose up -d          # Postgres + pgvector on localhost:5432
-uv run agentic-rag-download-hotpot
+docker compose up -d
+uv run agentic-rag-download-hotpot --splits train,validation
 uv run agentic-rag-check-gold
+uv run agentic-rag-build-index --split test
+uv run agentic-rag-retrieve-eval --split test
 uv run pytest && uv run ruff check .
 ```
 
-No API keys are required for M1. Copy `.env.example` to `.env` when later milestones need them.
+Held-out test retrieval (validation split, 7,405 questions, MiniLM / BM25), measured on
+4 vCPU Linux, dataset revision `1908d6afbbead072334abe2965f91bd2709910ab`:
+
+| Retriever | recall@10 | MRR |
+|---|---:|---:|
+| MiniLM dense | 0.6803895373139125 | 0.7941453563806753 |
+| BM25 | 0.7409134754509503 | 0.7793508702762828 |
+
+Full tables: [docs/WALKTHROUGH_M2.md](docs/WALKTHROUGH_M2.md).
 
 ## Tech stack
 
@@ -50,7 +60,7 @@ Hugging Face with a pin-able revision. Alternatives considered (and rejected for
 | | Scope | Walkthrough |
 |---|---|---|
 | M1 | Repo skeleton, pgvector Compose, HotpotQA download + typed loader, stable chunk ids, gold-passage check | [M1](docs/WALKTHROUGH_M1.md) |
-| M2 | Embeddings + vector index; dense and keyword retrieval baselines; recall@k / MRR | — |
+| M2 | Embeddings + vector index; dense and keyword retrieval baselines; recall@k / MRR | [M2](docs/WALKTHROUGH_M2.md) |
 | M3 | Answer generation with citation checks and abstention; answer scoring vs gold | — |
 | M4 | Tool-using agent loop; compare single-shot RAG vs agent on the same eval set | — |
 | M5 | Faithfulness / citation precision / abstention / prompt-injection docs | — |
@@ -63,11 +73,15 @@ Hugging Face with a pin-able revision. Alternatives considered (and rejected for
 ```
 src/agentic_rag/models.py          Document, Chunk, Question, GoldPassage
 src/agentic_rag/corpus/            HotpotQA download, loader, chunking, gold check
+src/agentic_rag/retrieval/         MiniLM embedder, dense/BM25 indexes, pgvector store
+src/agentic_rag/eval/              fixed splits, recall@k / MRR
+evals/                             measured retrieval JSON
 docker-compose.yml                 Postgres 16 + pgvector
 docker/init-pgvector.sql           CREATE EXTENSION vector
 tests/fixtures/hotpotqa/           Synthetic JSONL for offline unit tests
 .github/workflows/ci.yml           ruff, pytest, compose smoke test
 docs/WALKTHROUGH_M1.md             Every M1 file, design choices, interview questions
+docs/WALKTHROUGH_M2.md             Retrieval baselines, measured recall@k / MRR
 ```
 
 ## Data and license
