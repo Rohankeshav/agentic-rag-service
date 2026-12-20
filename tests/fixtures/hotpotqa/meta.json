@@ -1,0 +1,10 @@
+{
+  "dataset": "hotpotqa/hotpot_qa",
+  "config": "distractor",
+  "revision": "1908d6afbbead072334abe2965f91bd2709910ab",
+  "license": "CC-BY-SA-4.0",
+  "splits": {
+    "validation": 3
+  },
+  "notes": "Synthetic fixture for unit tests; not real HotpotQA rows."
+}

@@ -1,0 +1,50 @@
+# Lint, test, and smoke-check Postgres + pgvector on every push to main and every PR.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (ruff, pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format
+        run: uv run ruff format --check .
+      - name: Tests
+        run: uv run pytest
+
+  postgres:
+    name: Docker Compose pgvector smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start Postgres + pgvector
+        run: docker compose up --detach --wait --wait-timeout 120
+      - name: vector extension is available
+        run: |
+          docker compose exec -T db \
+            psql -U rag -d rag -v ON_ERROR_STOP=1 \
+            -c "SELECT extname, extversion FROM pg_extension WHERE extname = 'vector';"
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop
+        if: always()
+        run: docker compose down --volumes
