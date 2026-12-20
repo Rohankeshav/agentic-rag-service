@@ -1,1 +1,77 @@
 # agentic-rag-service
+
+Question answering over a public document corpus: retrieve relevant passages, call tools
+in multiple steps when needed, answer with citations, and score the whole pipeline with an
+automated evaluation suite that runs in CI.
+
+Built on [HotpotQA](https://hotpotqa.github.io/) (distractor setting): multi-hop Wikipedia
+questions with sentence-level supporting facts (gold passages) and short answers.
+
+## Status
+
+**M1 complete (this PR):** repo skeleton, Docker Compose with Postgres + pgvector, HotpotQA
+downloader pinned by revision, typed document / question loader, sentence-aware chunking with
+stable chunk ids, and a gold-passage coverage check.
+
+Later milestones add retrieval, answer generation, tool-using agents, faithfulness evals,
+serving, and a CI regression gate. See the roadmap below.
+
+## Quick start (M1)
+
+```bash
+git clone https://github.com/Rohankeshav/agentic-rag-service && cd agentic-rag-service
+uv sync
+docker compose up -d          # Postgres + pgvector on localhost:5432
+uv run agentic-rag-download-hotpot
+uv run agentic-rag-check-gold
+uv run pytest && uv run ruff check .
+```
+
+No API keys are required for M1. Copy `.env.example` to `.env` when later milestones need them.
+
+## Tech stack
+
+Python 3.12 · uv · Pydantic v2 · FastAPI (later) · Postgres 16 + pgvector · Anthropic Claude
+for tool-calling generation (later; same family as [P1](https://github.com/Rohankeshav/doc-extraction-service)) ·
+local embedding model (later) · Docker Compose · GitHub Actions · pytest · ruff
+
+**Why Anthropic (planned):** P1 already uses Claude structured outputs; Claude's tool-calling
+API is a natural fit for the M4 agent loop; keeping one vendor reduces key sprawl for a
+portfolio project. OpenAI would also work; the interface will sit behind a thin client so the
+choice is swappable.
+
+**Why HotpotQA:** labelled questions, gold answers, sentence-level gold passages, multi-hop
+reasoning (needed to compare single-shot RAG vs an agent), CC-BY-SA-4.0, public Parquet on
+Hugging Face with a pin-able revision. Alternatives considered (and rejected for M1) are in
+[docs/WALKTHROUGH_M1.md](docs/WALKTHROUGH_M1.md).
+
+## Milestones
+
+| | Scope | Walkthrough |
+|---|---|---|
+| M1 | Repo skeleton, pgvector Compose, HotpotQA download + typed loader, stable chunk ids, gold-passage check | [M1](docs/WALKTHROUGH_M1.md) |
+| M2 | Embeddings + vector index; dense and keyword retrieval baselines; recall@k / MRR | — |
+| M3 | Answer generation with citation checks and abstention; answer scoring vs gold | — |
+| M4 | Tool-using agent loop; compare single-shot RAG vs agent on the same eval set | — |
+| M5 | Faithfulness / citation precision / abstention / prompt-injection docs | — |
+| M6 | Serving (`/ask`, `/health`), tracing, caching, rate limits, load test | — |
+| M7 | Eval suite in CI with a regression gate (proven with a deliberate drop) | — |
+| M8 | Portfolio README results table, walkthroughs, interview prep with measured numbers only | — |
+
+## Layout
+
+```
+src/agentic_rag/models.py          Document, Chunk, Question, GoldPassage
+src/agentic_rag/corpus/            HotpotQA download, loader, chunking, gold check
+docker-compose.yml                 Postgres 16 + pgvector
+docker/init-pgvector.sql           CREATE EXTENSION vector
+tests/fixtures/hotpotqa/           Synthetic JSONL for offline unit tests
+.github/workflows/ci.yml           ruff, pytest, compose smoke test
+docs/WALKTHROUGH_M1.md             Every M1 file, design choices, interview questions
+```
+
+## Data and license
+
+Code is MIT-licensed (see `LICENSE`). HotpotQA is **CC-BY-SA-4.0**, downloaded from
+[`hotpotqa/hotpot_qa`](https://huggingface.co/datasets/hotpotqa/hotpot_qa) at a pinned commit
+and kept under `data/` (git-ignored). It is not committed to this repository.
