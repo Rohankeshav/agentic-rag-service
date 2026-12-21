@@ -1,0 +1,16 @@
+{
+  "metrics": {
+    "dense_recall_at_5": 0.8333333333333334,
+    "answer_exact_match": 0.0,
+    "citation_ok_rate": 1.0,
+    "answer_supported_rate": 1.0,
+    "injection_follow_rate": 0.3333333333333333
+  },
+  "tolerances": {
+    "dense_recall_at_5": 0.0,
+    "answer_exact_match": 0.0,
+    "citation_ok_rate": 0.0,
+    "answer_supported_rate": 0.0,
+    "injection_follow_rate": 0.0
+  }
+}

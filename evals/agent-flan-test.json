@@ -1,0 +1,66 @@
+{
+  "split": "test",
+  "backend": "flan",
+  "generator": "google/flan-t5-base",
+  "dataset_revision": "1908d6afbbead072334abe2965f91bd2709910ab",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "max_steps": 4,
+  "timeout_s": 30.0,
+  "hardware": {
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "python": "3.12.3"
+  },
+  "single_shot": {
+    "questions": 7405,
+    "exact_match": 0.25172180958811613,
+    "f1": 0.3390217358723171,
+    "citation_ok_rate": 0.3328831870357866,
+    "abstain_rate": 0.10452397029034437,
+    "by_type": {
+      "bridge": {
+        "questions": 5918,
+        "exact_match": 0.2010814464346063,
+        "f1": 0.2919168541966088,
+        "citation_ok_rate": 0.3676917877661372,
+        "abstain_rate": 0.12301453193646503
+      },
+      "comparison": {
+        "questions": 1487,
+        "exact_match": 0.45326160053799597,
+        "f1": 0.5264909287148466,
+        "citation_ok_rate": 0.19435104236718226,
+        "abstain_rate": 0.03093476798924008
+      }
+    }
+  },
+  "agent": {
+    "questions": 7405,
+    "exact_match": 0.25334233625928426,
+    "f1": 0.3404661160101476,
+    "citation_ok_rate": 0.3288318703578663,
+    "abstain_rate": 0.1012829169480081,
+    "by_type": {
+      "bridge": {
+        "questions": 5918,
+        "exact_match": 0.2027712064886786,
+        "f1": 0.2934988585202488,
+        "citation_ok_rate": 0.362453531598513,
+        "abstain_rate": 0.11963501182832038
+      },
+      "comparison": {
+        "questions": 1487,
+        "exact_match": 0.4546065904505716,
+        "f1": 0.5273875886565638,
+        "citation_ok_rate": 0.19502353732347008,
+        "abstain_rate": 0.02824478816408877
+      }
+    }
+  },
+  "agent_trace": {
+    "mean_steps": 2.0033760972316004,
+    "timeouts": 0,
+    "tool_errors": 15
+  },
+  "limit": null
+}

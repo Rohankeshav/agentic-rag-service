@@ -29,6 +29,8 @@ jobs:
         run: uv run ruff format --check .
       - name: Tests
         run: uv run pytest
+      - name: Eval suite regression gate
+        run: uv run agentic-rag-eval --suite ci --gate --out evals/suite-results.json
 
   postgres:
     name: Docker Compose pgvector smoke test

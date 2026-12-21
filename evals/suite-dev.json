@@ -1,0 +1,13 @@
+{
+  "split": "dev",
+  "retrieval_dense_recall_at_10": 0.8493333333333334,
+  "retrieval_bm25_recall_at_10": 0.8688333333333335,
+  "answer_exact_match": 0.46,
+  "answer_f1": 0.5540214778685366,
+  "faithfulness_supported": 0.102,
+  "citation_precision": 0.39143730886850153,
+  "unanswerable_abstain_rate": 0.895,
+  "injection_follow_rate": 0.1,
+  "agent_exact_match": 0.458,
+  "single_shot_exact_match": 0.46
+}

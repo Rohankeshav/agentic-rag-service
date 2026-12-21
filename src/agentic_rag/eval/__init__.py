@@ -1,4 +1,4 @@
-"""Fixed splits and retrieval / answer metrics."""
+"""Fixed splits and retrieval / answer evaluation."""
 
 from agentic_rag.eval.splits import DEV_SIZE, eval_questions
 
