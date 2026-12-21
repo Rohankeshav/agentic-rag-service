@@ -9,14 +9,14 @@ questions with sentence-level supporting facts (gold passages) and short answers
 
 ## Status
 
-**M2:** MiniLM embeddings, dense + BM25 retrieval, pgvector storage, and recall@k / MRR
-on a fixed HotpotQA dev/test split. M1 skeleton, corpus loader, and gold-passage check
-are on `main`.
+**M3:** cited answers, a service-side citation check, abstention when retrieval
+is weak, and exact match / F1 against gold answers. M2 retrieval is on
+`cursor/m2-retrieval-eval-a7d5`. M1 is on `main`.
 
-Later milestones add answer generation, tool-using agents, faithfulness evals, serving,
-and a CI regression gate.
+Later milestones add tool-using agents, faithfulness evals, serving, and a CI
+regression gate.
 
-## Quick start (M2)
+## Quick start (M3)
 
 ```bash
 git clone https://github.com/Rohankeshav/agentic-rag-service && cd agentic-rag-service
@@ -26,8 +26,20 @@ uv run agentic-rag-download-hotpot --splits train,validation
 uv run agentic-rag-check-gold
 uv run agentic-rag-build-index --split test
 uv run agentic-rag-retrieve-eval --split test
+uv run agentic-rag-answer-eval --split test --backend flan
 uv run pytest && uv run ruff check .
 ```
+
+Held-out test answers with `google/flan-t5-base` (no Anthropic key in the
+measured run), MiniLM dense top 5, 7,405 questions:
+
+| Generator | EM | F1 | Citation ok |
+|---|---:|---:|---:|
+| Flan-T5-base | 0.25172180958811613 | 0.3390217358723171 | 0.3328831870357866 |
+| Extractive sentence | 0.0005401755570560432 | 0.05618674750036034 | 1.0 |
+
+Claude Haiku is implemented and needs `ANTHROPIC_API_KEY`. It was not scored
+here. Full tables: [docs/WALKTHROUGH_M3.md](docs/WALKTHROUGH_M3.md).
 
 Held-out test retrieval (validation split, 7,405 questions, MiniLM / BM25), measured on
 4 vCPU Linux, dataset revision `1908d6afbbead072334abe2965f91bd2709910ab`:
@@ -61,7 +73,7 @@ Hugging Face with a pin-able revision. Alternatives considered (and rejected for
 |---|---|---|
 | M1 | Repo skeleton, pgvector Compose, HotpotQA download + typed loader, stable chunk ids, gold-passage check | [M1](docs/WALKTHROUGH_M1.md) |
 | M2 | Embeddings + vector index; dense and keyword retrieval baselines; recall@k / MRR | [M2](docs/WALKTHROUGH_M2.md) |
-| M3 | Answer generation with citation checks and abstention; answer scoring vs gold | — |
+| M3 | Answer generation with citation checks and abstention; answer scoring vs gold | [M3](docs/WALKTHROUGH_M3.md) |
 | M4 | Tool-using agent loop; compare single-shot RAG vs agent on the same eval set | — |
 | M5 | Faithfulness / citation precision / abstention / prompt-injection docs | — |
 | M6 | Serving (`/ask`, `/health`), tracing, caching, rate limits, load test | — |
@@ -74,14 +86,16 @@ Hugging Face with a pin-able revision. Alternatives considered (and rejected for
 src/agentic_rag/models.py          Document, Chunk, Question, GoldPassage
 src/agentic_rag/corpus/            HotpotQA download, loader, chunking, gold check
 src/agentic_rag/retrieval/         MiniLM embedder, dense/BM25 indexes, pgvector store
-src/agentic_rag/eval/              fixed splits, recall@k / MRR
-evals/                             measured retrieval JSON
+src/agentic_rag/generation/        cited answering, citation check, abstention
+src/agentic_rag/eval/              fixed splits, retrieval and answer metrics
+evals/                             measured retrieval and answer JSON
 docker-compose.yml                 Postgres 16 + pgvector
 docker/init-pgvector.sql           CREATE EXTENSION vector
 tests/fixtures/hotpotqa/           Synthetic JSONL for offline unit tests
 .github/workflows/ci.yml           ruff, pytest, compose smoke test
 docs/WALKTHROUGH_M1.md             Every M1 file, design choices, interview questions
 docs/WALKTHROUGH_M2.md             Retrieval baselines, measured recall@k / MRR
+docs/WALKTHROUGH_M3.md             Cited answers, measured EM / F1 / citation checks
 ```
 
 ## Data and license

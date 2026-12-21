@@ -1,0 +1,46 @@
+{
+  "split": "test",
+  "backend": "extractive",
+  "generator": "extractive-sentence",
+  "dataset_revision": "1908d6afbbead072334abe2965f91bd2709910ab",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "retriever": "dense",
+  "top_k": 5,
+  "min_dense_score": 0.39,
+  "hardware": {
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "python": "3.12.3"
+  },
+  "scores": {
+    "questions": 7405,
+    "exact_match": 0.0005401755570560432,
+    "f1": 0.05618674750036034,
+    "citation_ok_rate": 1.0,
+    "abstain_rate": 0.0008102633355840649,
+    "by_type": {
+      "bridge": {
+        "questions": 5918,
+        "exact_match": 0.0,
+        "f1": 0.05143715455399513,
+        "citation_ok_rate": 1.0,
+        "abstain_rate": 0.00016897600540723216
+      },
+      "comparison": {
+        "questions": 1487,
+        "exact_match": 0.0026899798251513113,
+        "f1": 0.07508929696679564,
+        "citation_ok_rate": 1.0,
+        "abstain_rate": 0.0033624747814391394
+      }
+    }
+  },
+  "abstain_reasons": {
+    "no_lexical_overlap": 6
+  },
+  "generator_calls": 0,
+  "cache_hits": 7399,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "limit": null
+}
