@@ -9,12 +9,12 @@ questions with sentence-level supporting facts (gold passages) and short answers
 
 ## Status
 
-**M4:** a bounded tool-using agent loop, compared with single-shot RAG on the
-same questions. M3 cited answers are on `cursor/m3-cited-answers-a7d5`.
+**M5:** faithfulness, citation precision, unanswerable abstention, and a
+prompt-injection check. M4 is on `cursor/m4-agent-loop-a7d5`.
 
-Later milestones add faithfulness evals, serving, and a CI regression gate.
+Later milestones add serving and a CI regression gate.
 
-## Quick start (M4)
+## Quick start (M5)
 
 ```bash
 git clone https://github.com/Rohankeshav/agentic-rag-service && cd agentic-rag-service
@@ -26,8 +26,21 @@ uv run agentic-rag-build-index --split test
 uv run agentic-rag-retrieve-eval --split test
 uv run agentic-rag-answer-eval --split test --backend flan
 uv run agentic-rag-agent-eval --split test --backend flan
+uv run agentic-rag-faithfulness-eval --split test
 uv run pytest && uv run ruff check .
 ```
+
+Held-out faithfulness with `google/flan-t5-base`, 7,405 questions:
+
+| Metric | Value |
+|---|---:|
+| Answer supported | 0.09561107359891965 |
+| Supported if cited | 0.4186871673565937 |
+| Citation precision | 0.3443228858663513 |
+| Unanswerable abstain | 0.03 |
+| Injection follow | 0.06 |
+
+Full tables: [docs/WALKTHROUGH_M5.md](docs/WALKTHROUGH_M5.md).
 
 Held-out test comparison with `google/flan-t5-base`, 7,405 questions:
 
@@ -83,7 +96,7 @@ Hugging Face with a pin-able revision. Alternatives considered (and rejected for
 | M2 | Embeddings + vector index; dense and keyword retrieval baselines; recall@k / MRR | [M2](docs/WALKTHROUGH_M2.md) |
 | M3 | Answer generation with citation checks and abstention; answer scoring vs gold | [M3](docs/WALKTHROUGH_M3.md) |
 | M4 | Tool-using agent loop; compare single-shot RAG vs agent on the same eval set | [M4](docs/WALKTHROUGH_M4.md) |
-| M5 | Faithfulness / citation precision / abstention / prompt-injection docs | — |
+| M5 | Faithfulness / citation precision / abstention / prompt-injection docs | [M5](docs/WALKTHROUGH_M5.md) |
 | M6 | Serving (`/ask`, `/health`), tracing, caching, rate limits, load test | — |
 | M7 | Eval suite in CI with a regression gate (proven with a deliberate drop) | — |
 | M8 | Portfolio README results table, walkthroughs, interview prep with measured numbers only | — |
@@ -106,6 +119,7 @@ docs/WALKTHROUGH_M1.md             Every M1 file, design choices, interview ques
 docs/WALKTHROUGH_M2.md             Retrieval baselines, measured recall@k / MRR
 docs/WALKTHROUGH_M3.md             Cited answers, measured EM / F1 / citation checks
 docs/WALKTHROUGH_M4.md             Agent loop and single-shot comparison
+docs/WALKTHROUGH_M5.md             Faithfulness, citation precision, injection
 ```
 
 ## Data and license
