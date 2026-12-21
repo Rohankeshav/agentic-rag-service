@@ -9,12 +9,12 @@ questions with sentence-level supporting facts (gold passages) and short answers
 
 ## Status
 
-**M5:** faithfulness, citation precision, unanswerable abstention, and a
-prompt-injection check. M4 is on `cursor/m4-agent-loop-a7d5`.
+**M6:** `/ask` and `/health`, request traces, caches, a rate limit, and a
+load test. M5 is on `cursor/m5-faithfulness-eval-a7d5`.
 
-Later milestones add serving and a CI regression gate.
+Later milestones add the CI regression gate and the portfolio write-up.
 
-## Quick start (M5)
+## Quick start (M6)
 
 ```bash
 git clone https://github.com/Rohankeshav/agentic-rag-service && cd agentic-rag-service
@@ -29,6 +29,10 @@ uv run agentic-rag-agent-eval --split test --backend flan
 uv run agentic-rag-faithfulness-eval --split test
 uv run pytest && uv run ruff check .
 ```
+
+Dev load test, extractive `/ask`, 200 requests, concurrency 4, 4 vCPU:
+45.3559558318348 questions/sec, p50 83.64788000108092 ms, p95
+133.73954899725504 ms, API cost 0.0. See [docs/WALKTHROUGH_M6.md](docs/WALKTHROUGH_M6.md).
 
 Held-out faithfulness with `google/flan-t5-base`, 7,405 questions:
 
@@ -97,7 +101,7 @@ Hugging Face with a pin-able revision. Alternatives considered (and rejected for
 | M3 | Answer generation with citation checks and abstention; answer scoring vs gold | [M3](docs/WALKTHROUGH_M3.md) |
 | M4 | Tool-using agent loop; compare single-shot RAG vs agent on the same eval set | [M4](docs/WALKTHROUGH_M4.md) |
 | M5 | Faithfulness / citation precision / abstention / prompt-injection docs | [M5](docs/WALKTHROUGH_M5.md) |
-| M6 | Serving (`/ask`, `/health`), tracing, caching, rate limits, load test | — |
+| M6 | Serving (`/ask`, `/health`), tracing, caching, rate limits, load test | [M6](docs/WALKTHROUGH_M6.md) |
 | M7 | Eval suite in CI with a regression gate (proven with a deliberate drop) | — |
 | M8 | Portfolio README results table, walkthroughs, interview prep with measured numbers only | — |
 
@@ -107,6 +111,7 @@ Hugging Face with a pin-able revision. Alternatives considered (and rejected for
 src/agentic_rag/models.py          Document, Chunk, Question, GoldPassage
 src/agentic_rag/corpus/            HotpotQA download, loader, chunking, gold check
 src/agentic_rag/retrieval/         MiniLM embedder, dense/BM25 indexes, pgvector store
+src/agentic_rag/serving/           FastAPI /ask and /health, cache, rate limit
 src/agentic_rag/agent/             tools, bounded loop, Claude tool calling
 src/agentic_rag/generation/        cited answering, citation check, abstention
 src/agentic_rag/eval/              fixed splits, retrieval and answer metrics
@@ -120,6 +125,7 @@ docs/WALKTHROUGH_M2.md             Retrieval baselines, measured recall@k / MRR
 docs/WALKTHROUGH_M3.md             Cited answers, measured EM / F1 / citation checks
 docs/WALKTHROUGH_M4.md             Agent loop and single-shot comparison
 docs/WALKTHROUGH_M5.md             Faithfulness, citation precision, injection
+docs/WALKTHROUGH_M6.md             Serving and measured load test
 ```
 
 ## Data and license

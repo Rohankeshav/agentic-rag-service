@@ -1,0 +1,21 @@
+{
+  "requests": 200,
+  "errors": 0,
+  "concurrency": 4,
+  "wall_s": 4.409564220000902,
+  "questions_per_s": 45.3559558318348,
+  "latency_ms": {
+    "p50": 83.64788000108092,
+    "p95": 133.73954899725504,
+    "mean": 87.74812884998028,
+    "max": 184.61102800210938
+  },
+  "api_cost_usd": 0.0,
+  "hardware": {
+    "platform": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "python": "3.12.3"
+  },
+  "split": "dev",
+  "backend": "extractive"
+}
