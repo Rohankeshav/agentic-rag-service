@@ -27,6 +27,7 @@ agentic-rag-answer-eval = "agentic_rag.eval.answer_eval:main"
 agentic-rag-agent-eval = "agentic_rag.eval.agent_eval:main"
 agentic-rag-faithfulness-eval = "agentic_rag.eval.faithfulness_eval:main"
 agentic-rag-load-test = "agentic_rag.serving.load_test:main"
+agentic-rag-eval = "agentic_rag.eval.suite:main"
 
 [dependency-groups]
 dev = [
