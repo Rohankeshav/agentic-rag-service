@@ -35,17 +35,26 @@ DEFAULT_DATA_DIR = Path("data/hotpotqa")
 QUESTIONS_FILE = "questions.jsonl"
 
 
-def parquet_url(split: Split) -> str:
-    """Return the pinned Hugging Face resolve URL for one distractor split."""
+def parquet_urls(split: Split) -> tuple[str, ...]:
+    """Return the pinned Hugging Face resolve URLs for one distractor split."""
     if split == "validation":
-        filename = "distractor/validation-00000-of-00001.parquet"
+        filenames = ("distractor/validation-00000-of-00001.parquet",)
     elif split == "train":
-        # Train is sharded; M1 downloads shard 0 only when train is requested, and
-        # documents that fact. Full train (both shards) can be added later if needed.
-        filename = "distractor/train-00000-of-00002.parquet"
+        filenames = (
+            "distractor/train-00000-of-00002.parquet",
+            "distractor/train-00001-of-00002.parquet",
+        )
     else:
         raise ValueError(f"unknown split: {split!r}")
-    return f"https://huggingface.co/datasets/{HF_REPO}/resolve/{HF_REVISION}/{filename}"
+    return tuple(
+        f"https://huggingface.co/datasets/{HF_REPO}/resolve/{HF_REVISION}/{name}"
+        for name in filenames
+    )
+
+
+def parquet_url(split: Split) -> str:
+    """First (or only) Parquet URL for a split. Prefer `parquet_urls` for train."""
+    return parquet_urls(split)[0]
 
 
 def download_file(url: str, destination: Path) -> None:
@@ -81,15 +90,23 @@ def _row_to_question(row: dict, split: Split) -> dict:
 
 
 def unpack_split(parquet_path: Path, split_dir: Path, split: Split) -> int:
-    """Write questions.jsonl for one split. Returns the number of records."""
+    """Write questions.jsonl for one Parquet file. Returns the number of records."""
+    return unpack_parquets((parquet_path,), split_dir, split)
+
+
+def unpack_parquets(
+    parquet_paths: tuple[Path, ...] | list[Path], split_dir: Path, split: Split
+) -> int:
+    """Write questions.jsonl from one or more Parquet shards. Returns the record count."""
     split_dir.mkdir(parents=True, exist_ok=True)
     count = 0
     out_path = split_dir / QUESTIONS_FILE
     with out_path.open("w", encoding="utf-8") as out:
-        for batch in pq.ParquetFile(parquet_path).iter_batches(batch_size=128):
-            for row in batch.to_pylist():
-                out.write(json.dumps(_row_to_question(row, split), ensure_ascii=False) + "\n")
-                count += 1
+        for parquet_path in parquet_paths:
+            for batch in pq.ParquetFile(parquet_path).iter_batches(batch_size=128):
+                for row in batch.to_pylist():
+                    out.write(json.dumps(_row_to_question(row, split), ensure_ascii=False) + "\n")
+                    count += 1
     return count
 
 
@@ -103,7 +120,7 @@ def write_meta(data_dir: Path, counts: dict[str, int]) -> None:
         "url": DATASET_URL,
         "splits": counts,
         "notes": (
-            "Train downloads only shard 0 of 2 when requested. "
+            "Train downloads both official distractor shards. "
             "Validation is the full official distractor validation split."
         ),
     }
@@ -128,12 +145,16 @@ def download_hotpot(
 
     counts: dict[str, int] = {}
     for split in splits:
-        parquet_path = data_dir / "raw" / f"{split}.parquet"
-        if force or not parquet_path.exists():
-            url = parquet_url(split)
-            print(f"Downloading {split} split from {url} ...")
-            download_file(url, parquet_path)
-        counts[split] = unpack_split(parquet_path, data_dir / split, split)
+        urls = parquet_urls(split)
+        parquet_paths: list[Path] = []
+        for index, url in enumerate(urls):
+            suffix = "" if len(urls) == 1 else f"-{index:05d}"
+            parquet_path = data_dir / "raw" / f"{split}{suffix}.parquet"
+            if force or not parquet_path.exists():
+                print(f"Downloading {split} from {url} ...")
+                download_file(url, parquet_path)
+            parquet_paths.append(parquet_path)
+        counts[split] = unpack_parquets(parquet_paths, data_dir / split, split)
         print(f"{split}: {counts[split]} records -> {data_dir / split}")
 
     write_meta(data_dir, counts)

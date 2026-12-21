@@ -8,17 +8,22 @@ requires-python = ">=3.12"
 dependencies = [
     "pydantic>=2.7,<3",
     "pyarrow>=16",
+    "numpy>=2",
+    "sentence-transformers>=3.0",
+    "psycopg[binary]>=3.2",
+    "pgvector>=0.3",
 ]
 
 [project.scripts]
 agentic-rag-download-hotpot = "agentic_rag.corpus.download:main"
 agentic-rag-check-gold = "agentic_rag.corpus.gold_check:main"
+agentic-rag-build-index = "agentic_rag.retrieval.build:main"
+agentic-rag-retrieve-eval = "agentic_rag.eval.retrieval_eval:main"
 
 [dependency-groups]
 dev = [
     "pytest>=8",
     "ruff>=0.6",
-    "psycopg[binary]>=3.2",
 ]
 
 [build-system]

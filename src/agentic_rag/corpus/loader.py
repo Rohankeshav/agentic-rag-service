@@ -58,6 +58,7 @@ def iter_raw_questions(split: Split, data_dir: Path = DEFAULT_DATA_DIR) -> Itera
 def build_corpus(
     splits: tuple[Split, ...] = ("validation",),
     data_dir: Path = DEFAULT_DATA_DIR,
+    question_ids: set[str] | None = None,
 ) -> list[Document]:
     """Build the shared document corpus from the requested splits.
 
@@ -70,6 +71,8 @@ def build_corpus(
 
     for split in splits:
         for raw in iter_raw_questions(split, data_dir):
+            if question_ids is not None and raw["id"] not in question_ids:
+                continue
             titles = raw["context"]["title"]
             sentences_list = raw["context"]["sentences"]
             ctx = {t: list(s) for t, s in zip(titles, sentences_list, strict=True)}
